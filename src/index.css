@@ -60,8 +60,9 @@
   scrollbar-width: none;
 }
 
-/* Print / Save-as-PDF styles for Pasaporte Vehicular (Letter & A4) */
+/* Print / Save-as-PDF styles for Pasaporte Vehicular (Letter) */
 @page {
+  size: letter;
   margin: 12mm;
 }
 
@@ -115,27 +116,91 @@
 
   .passport-certificate {
     border: 1px solid #cbd5e1 !important;
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     box-shadow: none !important;
+  }
+
+  /* Compact vertical rhythm so multiple service logs fit on page 1 */
+  .passport-cover-photo {
+    display: block !important;
+    height: 150px !important;
+  }
+
+  .passport-cover-photo img {
+    display: block !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .passport-cover-gradient {
+    background: linear-gradient(
+      to top,
+      rgba(15, 23, 42, 0.88) 0%,
+      rgba(15, 23, 42, 0.12) 48%,
+      rgba(15, 23, 42, 0.04) 100%
+    ) !important;
+  }
+
+  .passport-silhouette-wrap {
+    display: block !important;
+    opacity: 0.42 !important;
   }
 
   .passport-header-row {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 14px !important;
+    padding: 12px 20px 14px !important;
+  }
+
+  .passport-header-row.no-cover {
+    padding: 16px 20px !important;
   }
 
   .passport-qr-box {
     flex-direction: column !important;
     text-align: center !important;
+    padding: 8px !important;
+  }
+
+  .passport-reliability-section {
+    padding: 12px 20px !important;
   }
 
   .passport-reliability-grid {
+    margin-top: 8px !important;
+    gap: 8px !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .passport-reliability-grid.has-cost {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .passport-reliability-card {
+    padding: 9px 11px !important;
+  }
+
+  .passport-timeline-section {
+    padding: 14px 20px 16px !important;
+  }
+
+  .passport-timeline-heading {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .passport-timeline-list {
+    margin-top: 10px !important;
+  }
+
+  .passport-timeline-list > li + li {
+    margin-top: 8px !important;
+  }
+
+  .passport-service-card {
+    padding: 10px 12px !important;
   }
 
   .passport-avoid-break {
@@ -144,11 +209,11 @@
   }
 
   .passport-thumb {
-    width: 84px !important;
-    height: 84px !important;
+    width: 64px !important;
+    height: 64px !important;
   }
 
-  .passport-cover-photo {
-    height: 190px !important;
+  .passport-footer {
+    padding: 10px 20px !important;
   }
 }

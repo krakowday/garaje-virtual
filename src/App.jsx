@@ -886,6 +886,7 @@ export default function App() {
       <PassportModal
         isOpen={isPassportOpen}
         vehicle={activeVehicle}
+        isCloudMode={isCloudMode}
         onClose={() => setIsPassportOpen(false)}
         onNotify={showToast}
       />

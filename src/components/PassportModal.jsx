@@ -63,6 +63,7 @@ async function copyTextToClipboard(text) {
 export default function PassportModal({
   isOpen,
   vehicle,
+  isCloudMode = false,
   onClose,
   onNotify,
 }) {
@@ -128,16 +129,24 @@ export default function PassportModal({
 
   const emittedDate = formatDate(getTodayIso())
 
+  const coverPhotoUrl = vehicle.photoDataUrl || vehicle.photo_url || null
+
   const handlePrintPdf = () => {
     const originalTitle = document.title
-    const slug = `${vehicle.brand}-${vehicle.model}-${vehicle.year}`
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-    document.title = `Pasaporte-Vehicular-${slug}`
-    window.print()
-    window.setTimeout(() => {
+    const dynamicTitle = `${vehicle.brand} ${vehicle.model} ${vehicle.year} - Pasaporte Vehicular`
+    let restored = false
+
+    const restoreTitle = () => {
+      if (restored) return
+      restored = true
       document.title = originalTitle
-    }, 300)
+      window.removeEventListener('afterprint', restoreTitle)
+    }
+
+    document.title = dynamicTitle
+    window.addEventListener('afterprint', restoreTitle, { once: true })
+    window.print()
+    window.setTimeout(restoreTitle, 2500)
   }
 
   const handleCopyWhatsApp = async () => {
@@ -292,17 +301,17 @@ export default function PassportModal({
           <article className="passport-certificate overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
             {/* Certificate Header */}
             <div className="passport-avoid-break relative overflow-hidden bg-slate-900 text-white">
-              {vehicle.photoDataUrl ? (
+              {coverPhotoUrl ? (
                 <div className="passport-cover-photo relative h-44 w-full overflow-hidden sm:h-52">
                   <img
-                    src={vehicle.photoDataUrl}
+                    src={coverPhotoUrl}
                     alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
                     className="h-full w-full object-cover object-center"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/35 to-slate-950/25" />
+                  <div className="passport-cover-gradient pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/30 to-slate-950/20" />
                 </div>
               ) : (
-                <div className="pointer-events-none absolute right-24 top-1/2 hidden -translate-y-1/2 opacity-30 sm:block">
+                <div className="passport-silhouette-wrap pointer-events-none absolute right-24 top-1/2 hidden -translate-y-1/2 opacity-30 sm:block">
                   <VehicleSilhouette
                     type={vehicle.vehicleType || 'sedan'}
                     variant="passport"
@@ -313,9 +322,9 @@ export default function PassportModal({
 
               <div
                 className={`passport-header-row relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between ${
-                  vehicle.photoDataUrl
+                  coverPhotoUrl
                     ? 'px-5 pt-2 pb-5 sm:px-7 sm:pb-6'
-                    : 'p-5 sm:p-7'
+                    : 'no-cover p-5 sm:p-7'
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -368,7 +377,7 @@ export default function PassportModal({
                       Verificar QR
                     </p>
                     <p className="text-[9px] leading-tight text-slate-500">
-                      ID prototipo local
+                      {isCloudMode ? 'ID verificado' : 'ID prototipo local'}
                     </p>
                   </div>
                 </div>
@@ -376,7 +385,7 @@ export default function PassportModal({
             </div>
 
             {/* Reliability summary strip */}
-            <div className="passport-avoid-break border-b border-slate-100 bg-slate-50/70 p-5 sm:px-7">
+            <div className="passport-reliability-section passport-avoid-break border-b border-slate-100 bg-slate-50/70 p-5 sm:px-7">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Resumen de confiabilidad
@@ -393,7 +402,7 @@ export default function PassportModal({
                   !hidePrices && totalSpent > 0 ? 'has-cost lg:grid-cols-4' : ''
                 }`}
               >
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+                <div className="passport-reliability-card rounded-2xl border border-slate-200/80 bg-white p-3.5">
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                     <Wrench className="h-3.5 w-3.5 text-emerald-600" />
                     Servicios registrados
@@ -403,7 +412,7 @@ export default function PassportModal({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+                <div className="passport-reliability-card rounded-2xl border border-slate-200/80 bg-white p-3.5">
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                     <Calendar className="h-3.5 w-3.5 text-emerald-600" />
                     Último mantenimiento
@@ -413,7 +422,7 @@ export default function PassportModal({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5">
+                <div className="passport-reliability-card rounded-2xl border border-slate-200/80 bg-white p-3.5">
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                     <Camera className="h-3.5 w-3.5 text-emerald-600" />
                     Con foto de evidencia
@@ -427,7 +436,7 @@ export default function PassportModal({
                 </div>
 
                 {!hidePrices && totalSpent > 0 && (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                  <div className="passport-reliability-card rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
                     <p className="text-[11px] font-semibold text-emerald-800">
                       Inversión documentada
                     </p>
@@ -440,8 +449,8 @@ export default function PassportModal({
             </div>
 
             {/* Full chronological service timeline */}
-            <div className="p-5 sm:p-7">
-              <div className="flex items-center justify-between gap-2">
+            <div className="passport-timeline-section p-5 sm:p-7">
+              <div className="passport-timeline-heading flex items-center justify-between gap-2">
                 <h4 className="text-sm font-extrabold text-slate-900">
                   Línea de tiempo de mantenimientos
                 </h4>
@@ -461,7 +470,7 @@ export default function PassportModal({
                   </p>
                 </div>
               ) : (
-                <ol className="relative mt-5 space-y-4 border-l-2 border-slate-200 pl-5">
+                <ol className="passport-timeline-list relative mt-5 space-y-4 border-l-2 border-slate-200 pl-5">
                   {sortedHistory.map((item) => {
                     const formattedCost = formatUsd(item.costUsd)
                     return (
@@ -471,7 +480,7 @@ export default function PassportModal({
                       >
                         <span className="absolute -left-[27px] top-4 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 shadow-xs" />
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4">
+                        <div className="passport-service-card rounded-2xl border border-slate-200/90 bg-white p-4">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0">
                               <h5 className="text-sm font-bold text-slate-900">
@@ -548,14 +557,14 @@ export default function PassportModal({
             </div>
 
             {/* Certificate Footer */}
-            <footer className="passport-avoid-break flex flex-col items-start justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:px-7">
+            <footer className="passport-footer passport-avoid-break flex flex-col items-start justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:px-7">
               <p className="font-medium text-slate-600">
                 Emitido el {emittedDate} • Código {passportCode}
               </p>
               <p>
                 Historial digital generado por{' '}
-                <strong className="font-bold text-slate-800">Garaje Virtual</strong>{' '}
-                (prototipo local)
+                <strong className="font-bold text-slate-800">Garaje Virtual</strong>
+                {isCloudMode ? '' : ' (prototipo local)'}
               </p>
             </footer>
           </article>
